@@ -1,0 +1,30 @@
+[package]
+name = "chargen"
+version = "1.0.0"
+edition = "2021"
+description = "High-throughput random lowercase ASCII character generator"
+
+[dependencies]
+# SmallRng = xoshiro256++ (64-bit): ~2-4 GB/s raw output, statistically excellent.
+# getrandom feature required for SeedableRng::from_entropy() on stable.
+rand = { version = "0.8", features = ["small_rng", "getrandom"] }
+
+# crossterm: cross-platform terminal control.
+# "windows" feature enables the Windows Console API backend for cursor/size ops.
+crossterm = { version = "0.27", default-features = false, features = ["windows"] }
+
+[profile.release]
+# Maximum scalar + auto-vectorisation passes (AVX2 when target-cpu=native)
+opt-level = 3
+
+# Fat LTO: full IR sent to linker so LLVM can inline/DCE across all crates
+lto = "fat"
+
+# Single codegen unit so LTO sees the full program graph
+codegen-units = 1
+
+# Abort on panic: removes unwinding machinery and hidden branches
+panic = "abort"
+
+# Strip debug symbols from the shipped binary
+strip = true
